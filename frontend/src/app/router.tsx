@@ -1,0 +1,25 @@
+import { createBrowserRouter } from "react-router";
+import { DocumentListPage } from "@/features/documents/pages/DocumentListPage";
+import { Layout } from "@/layout/Layout";
+import EditDocumentPage from "@/features/documents/pages/EditDocumentPage";
+import CreateDocumentPage from "../features/documents/pages/CreateDocumentPage";
+
+export const router = createBrowserRouter([
+    {
+        element: <Layout />,
+        children: [
+            {
+                path: "/",
+                Component: DocumentListPage,
+            },
+            {
+                path: "/crear",
+                Component: CreateDocumentPage,
+            },
+            {
+                path: "/:documentId/editar",
+                Component: EditDocumentPage,
+            },
+        ],
+    },
+]);
