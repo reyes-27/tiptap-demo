@@ -25,6 +25,7 @@ INSTALLED_APPS = [
     'corsheaders',
     'ninja',
     'apps.documents.apps.DocumentsConfig',
+    'apps.businesses.apps.BusinessesConfig',
 
 ]
 
