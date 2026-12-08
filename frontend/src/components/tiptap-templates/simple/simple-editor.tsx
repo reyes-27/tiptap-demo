@@ -12,6 +12,9 @@ import { Subscript } from "@tiptap/extension-subscript"
 import { Superscript } from "@tiptap/extension-superscript"
 import { FindAndReplace } from "@tiptap/extension-find-and-replace"
 import { Selection } from "@tiptap/extensions"
+import { TextStyleKit } from "@tiptap/extension-text-style";
+import { BlockStyle } from "@/components/tiptap-extension/block-style"
+import { TableKit } from "@tiptap/extension-table"
 
 // --- UI Primitives ---
 import { Button } from "@/components/tiptap-ui-primitive/button"
@@ -73,6 +76,10 @@ import { handleImageUpload, MAX_FILE_SIZE } from "@/lib/tiptap-utils"
 // --- Styles ---
 import "@/components/tiptap-templates/simple/simple-editor.scss"
 
+// --- Handlers ---
+import { normalizePastedHTML } from "@/components/handlers/paste-handler"
+import { TableButton } from "@/components/tiptap-ui/table-button/table-button"
+
 
 const SEARCH_AND_REPLACE_SCROLL_OPTIONS: ScrollIntoViewOptions = {
   block: "center",
@@ -100,6 +107,7 @@ const MainToolbarContent = ({
       <ToolbarGroup>
         <UndoRedoButton action="undo" />
         <UndoRedoButton action="redo" />
+        <TableButton />
       </ToolbarGroup>
 
       <ToolbarSeparator />
@@ -227,6 +235,10 @@ export function SimpleEditor({
         "aria-label": "Main content area, start typing to enter text.",
         class: "simple-editor",
       },
+      transformPastedHTML(html){
+        console.log(html)
+        return normalizePastedHTML(html)
+      }
     },
     extensions: [
       StarterKit.configure({
@@ -236,8 +248,10 @@ export function SimpleEditor({
           enableClickSelection: true,
         },
       }),
+      TextStyleKit,
       HorizontalRule,
-      TextAlign.configure({ types: ["heading", "paragraph", "image"] }),
+      BlockStyle,
+      TextAlign.configure(  { types: ["heading", "paragraph", "image"] }),
       TaskList,
       TaskItem.configure({ nested: true }),
       Highlight.configure({ multicolor: true }),
@@ -260,6 +274,12 @@ export function SimpleEditor({
       Superscript,
       Subscript,
       Selection,
+      TableKit.configure({
+        table:{
+          cellMinWidth:50,
+          // resizable:true,
+        }
+      }),
       FindAndReplace.configure({
         searchDebounceMs: 500,
         injectCSS: false,
@@ -278,8 +298,7 @@ export function SimpleEditor({
     },
 
     onUpdate: ({ editor }) => {
-      console.log(editor.getHTML());
-    console.log(editor.getAttributes("image"));
+      console.log('TIPTAP HTML: ',editor.getHTML());
         onChange(editor.getJSON());
     },
   })
@@ -335,6 +354,7 @@ export function SimpleEditor({
               isSearchAndReplaceOpen={isSearchAndReplaceOpen}
               searchAndReplaceButtonRef={searchAndReplaceButtonRef}
               isMobile={isMobile}
+              
             />
           ) : (
             <MobileToolbarContent
@@ -342,6 +362,7 @@ export function SimpleEditor({
               onBack={() => setMobileView("main")}
             />
           )}
+          
         </Toolbar>
 
         <SearchAndReplace
