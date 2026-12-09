@@ -3,7 +3,7 @@ import { DocumentListPage } from "@/features/documents/pages/DocumentListPage";
 import { Layout } from "@/layout/Layout";
 import EditDocumentPage from "@/features/documents/pages/EditDocumentPage";
 import CreateDocumentPage from "../features/documents/pages/CreateDocumentPage";
-
+import { Example } from "@/ckeditor/pages/Example";
 export const router = createBrowserRouter([
     {
         element: <Layout />,
@@ -20,6 +20,10 @@ export const router = createBrowserRouter([
                 path: "/:documentId/editar",
                 Component: EditDocumentPage,
             },
+            {
+                path:'/example',
+                Component: Example
+            }
         ],
     },
 ]);

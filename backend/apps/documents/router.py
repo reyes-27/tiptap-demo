@@ -3,7 +3,7 @@ from django.http import HttpResponse
 from django.utils.text import slugify
 from ninja.router import Router
 from .models import Document
-from .schemas import DocumentCreatedOut, DocumentListOut, DocumentOut, DocumentIn
+from .schemas import DocumentCreatedOut, DocumentInCK, DocumentListOut, DocumentOut, DocumentIn
 from apps.common.schemas import MessageSchema
 from apps.common.services import export_pdf
 from .throttling import PdfGenerationThrottle
@@ -15,8 +15,22 @@ router = Router(tags=['documents'])
 def get_documents(request):
     return Document.objects.all().order_by("-updated_at")
 
+@router.post("/ck/", response=DocumentCreatedOut)
+def create_document_ck(request, payload: DocumentInCK):
+    print(payload, '-----------------------------')
+    document = Document.objects.create(
+        title=payload.title,
+        content_json={'name':'LALALA'},
+        content_html=payload.content_html,
+    )
 
-@router.get("/{document_uuid}/", response=DocumentOut)
+    return {
+        "id": document.id,
+        "message": "Documento creado exitosamente."
+    }
+
+
+@router.get("/{uuid:document_uuid}/", response=DocumentOut)
 def get_document(request, document_uuid: UUID):
     return get_object_or_404(Document, id=document_uuid)
 
@@ -34,7 +48,7 @@ def create_document(request, payload: DocumentIn):
         "message": "Documento creado exitosamente."
     }
 
-@router.put("/{document_uuid}/", response=MessageSchema)
+@router.put("/{uuid:document_uuid}/", response=MessageSchema)
 def update_document(
     request,
     document_uuid: UUID,

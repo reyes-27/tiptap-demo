@@ -2,6 +2,7 @@ export const endpoints = {
     documents: {
         get_documents: "/documents/",
         create_documents: "/documents/",
+        create_documents_ck: "/documents/ck/",
 
         get_document: (id: string) =>
             `/documents/${id}/`,

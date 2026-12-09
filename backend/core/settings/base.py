@@ -147,6 +147,21 @@ NH3_ALLOWED_ATTRIBUTES = {
     "col": {"width", "span"},
 }
 
+NH3_ALLOWED_CLASSES = {
+    "figure": {
+        "image",
+        "image_resized",
+        "image-style-side",
+        "image-style-align-left",
+        "image-style-align-center",
+        "image-style-align-right",
+        "table",
+    },
+    "img": {
+        "image-inline",
+    },
+}
+
 NH3_ALLOWED_STYLES = {
     "color",
     "background-color",
@@ -167,6 +182,14 @@ NH3_ALLOWED_STYLES = {
     "border-color",
     "border-width",
     "border-style",
+    "border-radius",
+    "padding",
+    "padding-top",
+    "padding-right",
+    "padding-bottom",
+    "padding-left",
+    "margin-top",
+    "margin-bottom",
 }
 
 NH3_ALLOWED_URL_SCHEMES = {
@@ -183,3 +206,86 @@ NH3_CLEAN_CONTENT_TAGS = {
     "embed",
     "svg",
 }
+
+NH3_ALLOWED_STYLES.update({
+    # Layout
+    "display",
+    "float",
+    "clear",
+    "overflow",
+    "overflow-x",
+    "overflow-y",
+    "box-sizing",
+
+    # Dimensions
+    "min-height",
+    "max-height",
+
+    # Spacing
+    "margin",
+    "margin-left",
+    "margin-right",
+
+    # Typography
+    "text-transform",
+    "text-indent",
+    "letter-spacing",
+    "word-spacing",
+    "white-space",
+    "word-break",
+    "overflow-wrap",
+    "text-decoration-color",
+    "text-decoration-style",
+
+    # Borders
+    "border",
+    "border-top",
+    "border-bottom",
+    "border-left",
+    "border-right",
+
+    # Flexbox
+    "flex",
+    "flex-direction",
+    "flex-wrap",
+    "flex-grow",
+    "flex-shrink",
+    "flex-basis",
+    "justify-content",
+    "align-items",
+    "align-self",
+    "align-content",
+    "gap",
+    "row-gap",
+    "column-gap",
+
+    # Grid
+    "grid-template-columns",
+    "grid-template-rows",
+    "grid-column",
+    "grid-row",
+
+    # Images
+    "object-fit",
+    "object-position",
+
+    # Tables
+    "border-collapse",
+    "border-spacing",
+    "table-layout",
+    })
+
+NH3_ALLOWED_TAGS.update({
+        "article",
+        "section",
+        "aside",
+        "header",
+        "footer",
+        "main",
+        "address",
+        "small",
+        "dl",
+        "dt",
+        "dd",
+        "caption",
+    })
