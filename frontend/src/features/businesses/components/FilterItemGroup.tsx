@@ -21,7 +21,7 @@ type FilterItemGroupProps = {
       }
 );
 
-export function FilterItemGroup(props: FilterItemGroupProps) {
+export const FilterItemGroup = (props: FilterItemGroupProps) => {
     const id = useId();
     const [isOpen, setIsOpen] = useState(false);
     const { name, options } = props;
@@ -92,4 +92,4 @@ export function FilterItemGroup(props: FilterItemGroupProps) {
             </div>
         </div>
     );
-}
+};

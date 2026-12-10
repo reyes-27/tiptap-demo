@@ -9,7 +9,7 @@ export const Navbar = () => {
         SetIsTipTap(!isTipTap)
     }
     return (
-        <nav className="mx-auto mt-4 grid w-fit grid-cols-[1fr_auto_1fr] items-stretch gap-1.5 rounded-full border border-neutral-200 bg-neutral-100 p-1.5">
+        <nav className="mx-auto mt-4 flex w-fit max-w-[calc(100%-2rem)] flex-wrap items-stretch justify-center gap-1.5 rounded-2xl border border-neutral-200 bg-neutral-100 p-1.5 sm:rounded-full">
 
             <NavLink to="/" title="Lista de documentos" />
 
@@ -30,9 +30,10 @@ export const Navbar = () => {
             </div>
 
             <NavLink
-                to={isTipTap?"crear/":'crear-ck/'}
+                to={isTipTap?"/crear":'/crear-ck'}
                 title="Crear un documento"
             />
+            <NavLink to="/empresas" title="Empresas" />
         </nav>
     )
 }

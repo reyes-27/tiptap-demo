@@ -1,4 +1,5 @@
 import { createBrowserRouter } from "react-router";
+import { BusinessList } from "@/features/businesses/components/BusinessList";
 import { DocumentListPage } from "@/features/documents/pages/DocumentListPage";
 import { Layout } from "@/layout/Layout";
 import EditDocumentPage from "@/features/documents/pages/EditDocumentPage";
@@ -11,6 +12,10 @@ export const router = createBrowserRouter([
             {
                 path: "/",
                 Component: DocumentListPage,
+            },
+            {
+                path: "/empresas",
+                Component: BusinessList,
             },
             {
                 path: "/crear",
