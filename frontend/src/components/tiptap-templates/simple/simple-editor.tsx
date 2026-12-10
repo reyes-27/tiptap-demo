@@ -1,21 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Editor, EditorContent, EditorContext, useEditor, type JSONContent } from "@tiptap/react"
 
-// --- Tiptap Core Extensions ---
-import { StarterKit } from "@tiptap/starter-kit"
-import { Image } from "@tiptap/extension-image"
-import { TaskItem, TaskList } from "@tiptap/extension-list"
-import { TextAlign } from "@tiptap/extension-text-align"
-import { Typography } from "@tiptap/extension-typography"
-import { Highlight } from "@tiptap/extension-highlight"
-import { Subscript } from "@tiptap/extension-subscript"
-import { Superscript } from "@tiptap/extension-superscript"
-import { FindAndReplace } from "@tiptap/extension-find-and-replace"
-import { Selection } from "@tiptap/extensions"
-import { TextStyleKit } from "@tiptap/extension-text-style";
-import { BlockStyle } from "@/components/tiptap-extension/block-style"
-import { TableKit } from "@tiptap/extension-table"
-
 // --- UI Primitives ---
 import { Button } from "@/components/tiptap-ui-primitive/button"
 import { Spacer } from "@/components/tiptap-ui-primitive/spacer"
@@ -26,8 +11,6 @@ import {
 } from "@/components/tiptap-ui-primitive/toolbar"
 
 // --- Tiptap Node ---
-import { ImageUploadNode } from "@/components/tiptap-node/image-upload-node/image-upload-node-extension"
-import { HorizontalRule } from "@/components/tiptap-node/horizontal-rule-node/horizontal-rule-node-extension"
 import "@/components/tiptap-node/blockquote-node/blockquote-node.scss"
 import "@/components/tiptap-node/code-block-node/code-block-node.scss"
 import "@/components/tiptap-node/horizontal-rule-node/horizontal-rule-node.scss"
@@ -71,7 +54,6 @@ import { useWindowSize } from "@/hooks/use-window-size"
 import { useCursorVisibility } from "@/hooks/use-cursor-visibility"
 
 // --- Lib ---
-import { handleImageUpload, MAX_FILE_SIZE } from "@/lib/tiptap-utils"
 
 // --- Styles ---
 import "@/components/tiptap-templates/simple/simple-editor.scss"
@@ -79,7 +61,7 @@ import "@/components/tiptap-templates/simple/simple-editor.scss"
 // --- Handlers ---
 import { normalizePastedHTML } from "@/components/handlers/paste-handler"
 import { TableButton } from "@/components/tiptap-ui/table-button/table-button"
-
+import { simpleEditorExtensions } from "./simple-editor-extensions"
 
 const SEARCH_AND_REPLACE_SCROLL_OPTIONS: ScrollIntoViewOptions = {
   block: "center",
@@ -240,58 +222,7 @@ export function SimpleEditor({
         return normalizePastedHTML(html)
       }
     },
-    extensions: [
-      StarterKit.configure({
-        horizontalRule: false,
-        link: {
-          openOnClick: false,
-          enableClickSelection: true,
-        },
-      }),
-      TextStyleKit,
-      HorizontalRule,
-      BlockStyle,
-      TextAlign.configure(  { types: ["heading", "paragraph", "image"] }),
-      TaskList,
-      TaskItem.configure({ nested: true }),
-      Highlight.configure({ multicolor: true }),
-      Image.configure({
-          allowBase64: false,
-          resize: {
-              enabled: true,
-              directions: [
-                  "top-left",
-                  "top-right",
-                  "bottom-left",
-                  "bottom-right",
-              ],
-              minWidth: 50,
-              minHeight: 50,
-              alwaysPreserveAspectRatio: true,
-          },
-      }),
-      Typography,
-      Superscript,
-      Subscript,
-      Selection,
-      TableKit.configure({
-        table:{
-          cellMinWidth:50,
-          // resizable:true,
-        }
-      }),
-      FindAndReplace.configure({
-        searchDebounceMs: 500,
-        injectCSS: false,
-      }),
-      ImageUploadNode.configure({
-        accept: "image/*",
-        maxSize: MAX_FILE_SIZE,
-        limit: 3,
-        upload: handleImageUpload,
-        onError: (error) => console.error("Upload failed:", error),
-      }),
-    ],
+    extensions: simpleEditorExtensions,
     content,
     onCreate: ({ editor }) => {
         onReady?.(editor);

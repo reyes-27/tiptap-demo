@@ -1,11 +1,13 @@
-import { useRef } from "react"
 import BaseEditor from "./BaseEditor"
-import { ClassicEditor } from "ckeditor5"
 import { useCreateDocumentCK } from "../hooks"
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { type DocumentCKFormData, DocumentCKSchema } from "../schemas"
 import { toast } from "sonner"
+import { LoaderCircle } from "lucide-react"
+import { generateJSON } from "@tiptap/core";
+import { normalizePastedHTML } from "@/components/handlers/paste-handler";
+import { simpleEditorExtensions } from "@/components/tiptap-templates/simple/simple-editor-extensions"
 
 type DocumentFormProps = {
     defaultValues?:DocumentCKFormData
@@ -13,7 +15,6 @@ type DocumentFormProps = {
 
 export const DocumentForm = ({defaultValues}:DocumentFormProps) => {
 
-    const editorRef = useRef<ClassicEditor|null>(null)
     const mutation = useCreateDocumentCK()
     const {register, control, handleSubmit, formState:{errors, isSubmitting}} = useForm<DocumentCKFormData>({
         resolver:zodResolver(DocumentCKSchema),
@@ -23,6 +24,11 @@ export const DocumentForm = ({defaultValues}:DocumentFormProps) => {
     const onSubmit = async (payload: DocumentCKFormData) => {
     try {
         await mutation.mutateAsync(payload)
+        const content_json = generateJSON(
+            normalizePastedHTML(payload.content_html),
+            simpleEditorExtensions
+        )
+        console.log(content_json)
         toast.success("El documento fue creado con éxito")
     } catch (error) {
         console.error("Error al crear el documento", error)
@@ -30,18 +36,16 @@ export const DocumentForm = ({defaultValues}:DocumentFormProps) => {
     }
     }
 
-    
-    // const handleClick = () => {
-    //     console.log(payload)
-    //     mutation.mutateAsync(payload)
-    // }
-
-    // const showClipboard = async () => {
-    //     console.log(await navigator.clipboard.read())
-    // }
     return (
-        <form onSubmit={handleSubmit(onSubmit)}>
-            <input type="text" {...register('title')} />
+        <form 
+        onSubmit={handleSubmit(onSubmit)}
+        className="mx-auto mt-8 max-w-4xl space-y-6 px-6"
+        >
+            <input 
+            type="text" 
+            {...register('title')} 
+            placeholder="Titulo"
+            className="w-full rounded-xl border border-neutral-200 px-4 py-3 outline-none" />
             {errors.title?.message}
             <Controller
             name="content_html"
@@ -56,8 +60,30 @@ export const DocumentForm = ({defaultValues}:DocumentFormProps) => {
             )}
             />
             {errors.content_html?.message}
-            
-            <button type="submit" disabled={isSubmitting}>SEND</button>
+            <button
+                type="submit"
+                disabled={isSubmitting}
+                className="flex items-center justify-center gap-2
+                        rounded-full bg-neutral-900 px-6 py-3
+                        text-sm font-medium text-white
+                        transition-colors hover:bg-neutral-700
+                        disabled:cursor-not-allowed disabled:opacity-50"
+            >
+                {isSubmitting && (
+                    <LoaderCircle
+                        size={18}
+                        className="animate-spin"
+                    />
+                )}
+
+                {isSubmitting
+                    ? defaultValues
+                        ? "Creando documento..."
+                        : "Guardando cambios..."
+                    : defaultValues
+                        ? "Crear documento"
+                        : "Guardar cambios"}
+            </button>
         </form>
     )
 

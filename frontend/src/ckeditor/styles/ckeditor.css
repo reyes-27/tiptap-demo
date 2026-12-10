@@ -1,0 +1,17 @@
+/* .ck.ck-reset.ck-editor{
+    width: 50%;
+    margin: 30px auto;
+}
+
+
+
+@media (max-width: 768px) {
+  .ck.ck-reset.ck-editor {
+    width: 90%;
+  }
+} */
+
+.ck.ck-editor__editable_inline {
+  min-height: 600px;
+  margin-bottom: 32px;
+}

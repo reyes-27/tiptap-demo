@@ -21,7 +21,7 @@ export const router = createBrowserRouter([
                 Component: EditDocumentPage,
             },
             {
-                path:'/example',
+                path:'/crear-ck',
                 Component: Example
             }
         ],
