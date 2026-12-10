@@ -1,5 +1,6 @@
 import BaseEditor from "./BaseEditor"
 import { useCreateDocumentCK } from "../hooks"
+import { useCreateDocument } from "@/features/documents/hooks"
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { type DocumentCKFormData, DocumentCKSchema } from "../schemas"
@@ -15,7 +16,7 @@ type DocumentFormProps = {
 
 export const DocumentForm = ({defaultValues}:DocumentFormProps) => {
 
-    const mutation = useCreateDocumentCK()
+    const mutation = useCreateDocument()
     const {register, control, handleSubmit, formState:{errors, isSubmitting}} = useForm<DocumentCKFormData>({
         resolver:zodResolver(DocumentCKSchema),
         defaultValues:defaultValues,
@@ -23,11 +24,18 @@ export const DocumentForm = ({defaultValues}:DocumentFormProps) => {
     })
     const onSubmit = async (payload: DocumentCKFormData) => {
     try {
-        await mutation.mutateAsync(payload)
         const content_json = generateJSON(
             normalizePastedHTML(payload.content_html),
             simpleEditorExtensions
         )
+        await mutation.mutateAsync(
+            {
+                title:payload.title,
+                content_json:content_json,
+                content_html:payload.content_html
+            }
+        )
+        
         console.log(content_json)
         toast.success("El documento fue creado con éxito")
     } catch (error) {

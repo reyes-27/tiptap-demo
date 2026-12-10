@@ -23,10 +23,10 @@ class BusinessFilter(FilterSchema):
 
 
 
-class BusinessCategoryOut(ModelSchema):
-    class Meta:
-        model = BusinessCategory
-        fields = '__all__'
+class BusinessCategoryOut(Schema):
+    id:UUID
+    name:str
+    slug:str
 
 class BusinessContactOut(ModelSchema):
     class Meta:
