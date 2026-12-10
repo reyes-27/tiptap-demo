@@ -17,6 +17,8 @@ export const endpoints = {
             `/documents/${id}/generate_pdf/`,
     },
     businesses: {
+        list: "/businesses/",
+        create: "/businesses/",
         categories: "/businesses/categories/",
     },
 };
