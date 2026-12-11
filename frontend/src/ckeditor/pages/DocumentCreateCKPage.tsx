@@ -1,6 +1,6 @@
 import { DocumentForm } from "../components/DocumentForm"
 
-export const Example = () => {
+export const DocumentCreateCKPage = () => {
     return (
         <DocumentForm/>
     )

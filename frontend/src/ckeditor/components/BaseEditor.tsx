@@ -11,7 +11,7 @@ import {
     SelectAll, ShowBlocks, SourceEditing, SpecialCharacters,
     SpecialCharactersEssentials, Strikethrough, Subscript, Superscript,
     Table, TableCaption, TableCellProperties, TableColumnResize, TableLayout,
-    TableProperties, TableToolbar, TodoList, Underline, WordCount,
+    TableProperties, TableToolbar, TodoList, Underline, WordCount, ImageUpload,
     
 } from "ckeditor5";
 import translations from "ckeditor5/translations/es.js";
@@ -60,7 +60,7 @@ function BaseEditor({value, onChange, onBlur, onEditorReady}:BaseEditorProps) {
                     Table, TableToolbar, TableCaption, TableProperties, TableCellProperties,
                     TableColumnResize, TableLayout,
                     PasteFromOffice, GeneralHtmlSupport, SourceEditing, ShowBlocks,
-                    FindAndReplace, SelectAll, Fullscreen, WordCount
+                    FindAndReplace, SelectAll, Fullscreen, WordCount, ImageUpload
                 ],
                 translations:[translations],
                 fontFamily: { supportAllValues: true },
@@ -107,7 +107,7 @@ function BaseEditor({value, onChange, onBlur, onEditorReady}:BaseEditorProps) {
                         "alignment", "outdent", "indent", "bulletedList", "numberedList", "todoList", "|",
                         "link", "bookmark", "insertImageViaUrl", "insertTable", "insertTableLayout", "|",
                         "blockQuote", "codeBlock", "horizontalLine", "pageBreak", "specialCharacters", "|",
-                        "showBlocks", "sourceEditing", "fullscreen",
+                        "showBlocks", "sourceEditing", "fullscreen", "uploadImage", "insertImageViaUrl",
                     ],
                     shouldNotGroupWhenFull: false,
                 },
