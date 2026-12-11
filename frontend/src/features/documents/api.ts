@@ -1,7 +1,7 @@
 import { endpoints } from "@/app/endpoints";
 import { api } from "../../api/client";
 import { type DocumentPayload } from "./schemas";
-import type { DocumentCreatedResponse } from "./types";
+import type { DocumentCreatedResponse, DocumentDetail } from "./types";
 
 
 
@@ -14,7 +14,7 @@ export const get_documents = async () => {
 };
 
 export const get_document = async (id: string) => {
-    const response = await api.get(
+    const response = await api.get<DocumentDetail>(
         endpoints.documents.get_document(id)
     );
 

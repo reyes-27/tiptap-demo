@@ -11,7 +11,7 @@ import {
     SelectAll, ShowBlocks, SourceEditing, SpecialCharacters,
     SpecialCharactersEssentials, Strikethrough, Subscript, Superscript,
     Table, TableCaption, TableCellProperties, TableColumnResize, TableLayout,
-    TableProperties, TableToolbar, TodoList, Underline, WordCount, ImageUpload,
+    TableProperties, TableToolbar, TodoList, Underline, WordCount, ImageUpload, PendingActions,
     
 } from "ckeditor5";
 import translations from "ckeditor5/translations/es.js";
@@ -19,7 +19,7 @@ import 'ckeditor5/ckeditor5.css';
 import '@/ckeditor/styles/ckeditor.css'
 
 type BaseEditorProps = {
-    getDocumentId?: () => string | null;
+    disabled?: boolean;
     value?: string;
     onChange?: (html: string) => void;
     onBlur?: () => void;
@@ -41,11 +41,12 @@ const blockStyles = [
     "border-color", "border-radius",
 ];
 
-function BaseEditor({value, onChange, onBlur, onEditorReady}:BaseEditorProps) {
+function BaseEditor({value, onChange, onBlur, onEditorReady, disabled}:BaseEditorProps) {
     return (
         <CKEditor
             editor={ ClassicEditor }
             data={value ?? ""}
+            disabled={disabled}
             config={ {
                 licenseKey: 'GPL',
                 plugins: [
@@ -60,7 +61,7 @@ function BaseEditor({value, onChange, onBlur, onEditorReady}:BaseEditorProps) {
                     Table, TableToolbar, TableCaption, TableProperties, TableCellProperties,
                     TableColumnResize, TableLayout,
                     PasteFromOffice, GeneralHtmlSupport, SourceEditing, ShowBlocks,
-                    FindAndReplace, SelectAll, Fullscreen, WordCount, ImageUpload
+                    FindAndReplace, SelectAll, Fullscreen, WordCount, ImageUpload, PendingActions
                 ],
                 translations:[translations],
                 fontFamily: { supportAllValues: true },
@@ -105,9 +106,9 @@ function BaseEditor({value, onChange, onBlur, onEditorReady}:BaseEditorProps) {
                         "bold", "italic", "underline", "strikethrough", "subscript", "superscript", "code", "|",
                         "fontColor", "fontBackgroundColor", "highlight", "removeFormat", "|",
                         "alignment", "outdent", "indent", "bulletedList", "numberedList", "todoList", "|",
-                        "link", "bookmark", "insertImageViaUrl", "insertTable", "insertTableLayout", "|",
+                        "link", "bookmark", "uploadImage", "insertImageViaUrl", "insertTable", "insertTableLayout", "|",
                         "blockQuote", "codeBlock", "horizontalLine", "pageBreak", "specialCharacters", "|",
-                        "showBlocks", "sourceEditing", "fullscreen", "uploadImage", "insertImageViaUrl",
+                        "showBlocks", "sourceEditing", "fullscreen",
                     ],
                     shouldNotGroupWhenFull: false,
                 },

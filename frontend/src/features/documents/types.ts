@@ -8,6 +8,10 @@ export type DocumentOut = {
     updated_at:string
 }
 
+export type DocumentDetail = DocumentOut & {
+    content_html: string;
+};
+
 export type DocumentCreatedResponse = {
     id: string;
     message: string;

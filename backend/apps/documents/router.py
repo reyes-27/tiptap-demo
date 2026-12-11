@@ -6,7 +6,8 @@ from ninja.router import Router
 from ninja import UploadedFile, File, Form
 from ninja .errors import HttpError
 from .models import Document, DocumentImage
-from .schemas import DocumentCreatedOut, DocumentImageOut, DocumentInCK, DocumentListOut, DocumentOut, DocumentIn, DocumentWithImagesIn
+from .schemas import DocumentCreatedOut, DocumentImageOut, DocumentInCK, DocumentListOut, DocumentOut, DocumentIn, DocumentWithImagesIn, DocumentWithImagesOut
+from .services import save_document_with_images
 from apps.common.schemas import MessageSchema
 from apps.common.services import export_pdf
 from .throttling import PdfGenerationThrottle
@@ -129,15 +130,14 @@ def upload_images(request, file:File[UploadedFile], document_uuid:UUID):
     }
 
 
-@router.post("/with-images/")
+@router.post("/with-images/", response=DocumentWithImagesOut)
 def save_document(
     request,
     payload: Form[DocumentWithImagesIn],
     images: File[list[UploadedFile] | None] = None,
 ):
-    from .services import create_document_with_images
     try:
-        document = create_document_with_images(
+        return save_document_with_images(
             request,
             title=payload.title,
             html=payload.content_html,
@@ -146,4 +146,22 @@ def save_document(
     except ValidationError as error:
         raise HttpError(400, error.messages[0]) from error
 
-    return {"id": document.id}
+
+@router.post("/{uuid:document_uuid}/with-images/", response=DocumentWithImagesOut)
+def edit_document_with_images(
+    request,
+    document_uuid: UUID,
+    payload: Form[DocumentWithImagesIn],
+    images: File[list[UploadedFile] | None] = None,
+):
+    document = get_object_or_404(Document, pk=document_uuid)
+    try:
+        return save_document_with_images(
+            request,
+            document=document,
+            title=payload.title,
+            html=payload.content_html,
+            files=images or [],
+        )
+    except ValidationError as error:
+        raise HttpError(400, error.messages[0]) from error

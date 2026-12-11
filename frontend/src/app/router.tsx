@@ -4,7 +4,7 @@ import { DocumentListPage } from "@/features/documents/pages/DocumentListPage";
 import { Layout } from "@/layout/Layout";
 import EditDocumentPage from "@/features/documents/pages/EditDocumentPage";
 import CreateDocumentPage from "../features/documents/pages/CreateDocumentPage";
-import { Example } from "@/ckeditor/pages/Example";
+import { DocumentCreateCKPage } from "@/ckeditor/pages/DocumentCreateCKPage";
 export const router = createBrowserRouter([
     {
         element: <Layout />,
@@ -27,7 +27,7 @@ export const router = createBrowserRouter([
             },
             {
                 path:'/crear-ck',
-                Component: Example
+                Component: DocumentCreateCKPage
             }
         ],
     },

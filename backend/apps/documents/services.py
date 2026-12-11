@@ -25,7 +25,7 @@ def sync_html_images(request, document):
         })
     return images
 
-def create_document_with_images(request, *, title, html, files):
+def save_document_with_images(request, *, title, html, files, document=None):
     soup = BeautifulSoup(html, "html.parser")
     previews = {}
 
@@ -38,11 +38,12 @@ def create_document_with_images(request, *, title, html, files):
     files = [ImageField().clean(file) for file in files]
 
     with transaction.atomic():
-        document = Document.objects.create(
-            title=title,
-            content_html="",
-            content_json={"type": "doc", "content": [{"type": "paragraph"}]},
-        )
+        if document is None:
+            document = Document.objects.create(
+                title=title,
+                content_html="",
+                content_json={"type": "doc", "content": [{"type": "paragraph"}]},
+            )
 
         for tags, file in zip(previews.values(), files, strict=True):
             upload = DocumentImage.objects.create(document=document, image=file)
@@ -51,7 +52,8 @@ def create_document_with_images(request, *, title, html, files):
             for img in tags:
                 img["src"] = url
 
+        document.title = title
         document.content_html = sanitize_html(str(soup))
-        document.save(update_fields=["content_html"])
+        document.save(update_fields=["title", "content_html", "updated_at"])
 
     return document

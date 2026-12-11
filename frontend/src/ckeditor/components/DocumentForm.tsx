@@ -1,19 +1,23 @@
 import { useEffect, useRef } from "react";
 import { FileRepository, PendingActions, type ClassicEditor } from "ckeditor5";
+import { useQueryClient } from "@tanstack/react-query";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 
 import { api } from "@/api/client";
+import { endpoints } from "@/app/endpoints";
 import { createUploadAdapter } from "../CustomUploadAdapter";
 import { DocumentCKSchema, type DocumentCKFormData } from "../schemas";
 import BaseEditor from "./BaseEditor";
 
 type DocumentFormProps = {
     defaultValues?: DocumentCKFormData;
+    documentId?: string;
 };
 
-export const DocumentForm = ({ defaultValues }: DocumentFormProps) => {
+export const DocumentForm = ({ defaultValues, documentId }: DocumentFormProps) => {
+    const queryClient = useQueryClient();
     const editorRef = useRef<ClassicEditor | null>(null);
     const previews = useRef(new Map<string, File>());
 
@@ -21,6 +25,7 @@ export const DocumentForm = ({ defaultValues }: DocumentFormProps) => {
         register,
         control,
         handleSubmit,
+        reset,
         formState: { errors, isSubmitting },
     } = useForm<DocumentCKFormData>({
         resolver: zodResolver(DocumentCKSchema),
@@ -69,11 +74,22 @@ export const DocumentForm = ({ defaultValues }: DocumentFormProps) => {
                 body.append("images", file);
             }
 
-            await api.post("/documents/with-images/", body);
-            toast.success("El documento fue creado con éxito");
+            const endpoint = documentId
+                ? endpoints.documents.update_with_images(documentId)
+                : endpoints.documents.create_with_images;
+            const { data } = await api.post<DocumentCKFormData & { id: string }>(endpoint, body);
+
+            if (documentId) {
+                reset({ title: data.title, content_html: data.content_html });
+                for (const url of previews.current.keys()) URL.revokeObjectURL(url);
+                previews.current.clear();
+            }
+
+            void queryClient.invalidateQueries({ queryKey: ["documents"] });
+            toast.success(documentId ? "Cambios guardados" : "El documento fue creado con éxito");
         } catch (error) {
-            console.error("Error al crear el documento", error);
-            toast.error("No se pudo crear el documento");
+            console.error("Error al guardar el documento", error);
+            toast.error("No se pudo guardar el documento");
         }
     };
 
@@ -86,6 +102,7 @@ export const DocumentForm = ({ defaultValues }: DocumentFormProps) => {
                 {...register("title")}
                 placeholder="Título"
                 aria-label="Título"
+                readOnly={isSubmitting}
                 className="w-full rounded-xl border border-neutral-200 px-4 py-3"
             />
             {errors.title?.message}
@@ -99,6 +116,7 @@ export const DocumentForm = ({ defaultValues }: DocumentFormProps) => {
                         onChange={field.onChange}
                         onBlur={field.onBlur}
                         onEditorReady={onEditorReady}
+                        disabled={isSubmitting}
                     />
                 )}
             />
@@ -109,7 +127,7 @@ export const DocumentForm = ({ defaultValues }: DocumentFormProps) => {
                 disabled={isSubmitting}
                 className="rounded-full bg-neutral-900 px-6 py-3 text-sm font-medium text-white disabled:opacity-50"
             >
-                {isSubmitting ? "Guardando…" : "Guardar documento"}
+                {isSubmitting ? "Guardando…" : documentId ? "Guardar cambios" : "Guardar documento"}
             </button>
         </form>
     );

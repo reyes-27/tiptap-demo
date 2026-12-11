@@ -44,6 +44,10 @@ class DocumentWithImagesIn(Schema):
     content_html: str
 
 
+class DocumentWithImagesOut(DocumentWithImagesIn):
+    id: UUID
+
+
 class DocumentImageOut(Schema):
     id: UUID
     url: str

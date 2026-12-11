@@ -240,7 +240,16 @@ export const DocumentCard = ({
                             className={menuItemClass}
                         >
                             <Pencil size={17} />
-                            Editar documento
+                            Editar en Tiptap
+                        </Link>
+
+                        <Link
+                            to={`/${document.id}/editar-ck`}
+                            onClick={() => setOpen(false)}
+                            className={menuItemClass}
+                        >
+                            <Pencil size={17} />
+                            Editar en CKEditor
                         </Link>
 
                         <div className="my-1 border-t border-neutral-100" />

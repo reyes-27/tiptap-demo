@@ -4,6 +4,8 @@ export const endpoints = {
         get_documents: "/documents/",
         create_documents: "/documents/",
         create_documents_ck: "/documents/ck/",
+        create_with_images: "/documents/with-images/",
+        update_with_images: (id: string) => `/documents/${id}/with-images/`,
 
         get_document: (id: string) =>
             `/documents/${id}/`,
