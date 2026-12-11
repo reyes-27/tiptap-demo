@@ -1,3 +1,4 @@
+
 export const endpoints = {
     documents: {
         get_documents: "/documents/",
@@ -15,6 +16,7 @@ export const endpoints = {
 
         generate_pdf: (id: string) =>
             `/documents/${id}/generate_pdf/`,
+        upload_image: (id:string) => `/documents/${id}/upload_image/`
     },
     businesses: {
         list: "/businesses/",

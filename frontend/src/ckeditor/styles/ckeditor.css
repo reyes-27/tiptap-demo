@@ -15,3 +15,20 @@
   min-height: 600px;
   margin-bottom: 32px;
 }
+
+/* Provide readable defaults when the clipboard has markup without the site's CSS. */
+.ck.ck-content :where(h1, h2, h3, h4, h5, h6) {
+  margin-block: 0.85em 0.4em;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.ck.ck-content :where(h1) { font-size: 1.75em; }
+.ck.ck-content :where(h2) { font-size: 1.4em; }
+.ck.ck-content :where(h3) { font-size: 1.2em; }
+.ck.ck-content :where(h4) { font-size: 1.1em; }
+.ck.ck-content :where(h5, h6) { font-size: 1em; }
+
+.ck.ck-content :where(a:any-link) {
+  color: #24568e;
+}

@@ -1,9 +1,12 @@
 from django.shortcuts import get_object_or_404
+from django.core.exceptions import ValidationError
 from django.http import HttpResponse
 from django.utils.text import slugify
 from ninja.router import Router
-from .models import Document
-from .schemas import DocumentCreatedOut, DocumentInCK, DocumentListOut, DocumentOut, DocumentIn
+from ninja import UploadedFile, File, Form
+from ninja .errors import HttpError
+from .models import Document, DocumentImage
+from .schemas import DocumentCreatedOut, DocumentImageOut, DocumentInCK, DocumentListOut, DocumentOut, DocumentIn, DocumentWithImagesIn
 from apps.common.schemas import MessageSchema
 from apps.common.services import export_pdf
 from .throttling import PdfGenerationThrottle
@@ -66,7 +69,7 @@ def update_document(
         "message": f"El documento {document.title} fue actualizado exitosamente."
     }
 
-@router.delete("/{document_uuid}/", response=MessageSchema)
+@router.delete("/{uuid:document_uuid}/", response=MessageSchema)
 def delete_document(request, document_uuid: UUID):
     document = get_object_or_404(Document, id=document_uuid)
 
@@ -78,7 +81,7 @@ def delete_document(request, document_uuid: UUID):
     }
 
 @router.get(
-    "/{document_uuid}/generate_pdf/",
+    "/{uuid:document_uuid}/generate_pdf/",
     throttle=[PdfGenerationThrottle("3/m")]
 )
 def generate_pdf(request, document_uuid: UUID):
@@ -99,3 +102,48 @@ def generate_pdf(request, document_uuid: UUID):
     )
 
     return response
+
+@router.post('{uuid:document_uuid}/upload_images', response=DocumentImageOut)
+def upload_images(request, file:File[UploadedFile], document_uuid:UUID):
+    from .services import sync_html_images
+    from PIL import Image as PillowImage
+    
+    document = get_object_or_404(Document, pk=document_uuid)
+
+    IMAGE_EXTENSIONS = {"JPEG": "jpg", "PNG": "png", "WEBP": "webp"}
+    MAX_IMAGE_SIZE = 10*1024*1024
+    if file.size == 0 | file.size > MAX_IMAGE_SIZE:
+        raise HttpError(400, 'La imagen debe pesar entre 1 byte y 10 MB.')
+    image = PillowImage.open(file)
+    if image.get_format_mimetype() not in IMAGE_EXTENSIONS:
+        raise HttpError(400, "Sube una imagen JPEG, PNG o WebP válida.")
+    
+    document_image = DocumentImage.objects.create(
+        image=file,
+        document=document,
+    )
+    sync_html_images(document.content_html, file)
+
+    return {
+        'message': f'{request.build_absolute_uri(document_image.image.url)}'
+    }
+
+
+@router.post("/with-images/")
+def save_document(
+    request,
+    payload: Form[DocumentWithImagesIn],
+    images: File[list[UploadedFile] | None] = None,
+):
+    from .services import create_document_with_images
+    try:
+        document = create_document_with_images(
+            request,
+            title=payload.title,
+            html=payload.content_html,
+            files=images or [],
+        )
+    except ValidationError as error:
+        raise HttpError(400, error.messages[0]) from error
+
+    return {"id": document.id}

@@ -38,3 +38,12 @@ class DocumentInCK(Schema):
     @classmethod
     def sanitize_content_html(cls, html:str) -> str:
         return sanitize_html(html=html)
+    
+class DocumentWithImagesIn(Schema):
+    title: str
+    content_html: str
+
+
+class DocumentImageOut(Schema):
+    id: UUID
+    url: str

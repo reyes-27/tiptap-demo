@@ -1,99 +1,116 @@
-import BaseEditor from "./BaseEditor"
-import { useCreateDocumentCK } from "../hooks"
-import { useCreateDocument } from "@/features/documents/hooks"
-import { useForm, Controller } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { type DocumentCKFormData, DocumentCKSchema } from "../schemas"
-import { toast } from "sonner"
-import { LoaderCircle } from "lucide-react"
-import { generateJSON } from "@tiptap/core";
-import { normalizePastedHTML } from "@/components/handlers/paste-handler";
-import { simpleEditorExtensions } from "@/components/tiptap-templates/simple/simple-editor-extensions"
+import { useEffect, useRef } from "react";
+import { FileRepository, PendingActions, type ClassicEditor } from "ckeditor5";
+import { Controller, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "sonner";
+
+import { api } from "@/api/client";
+import { createUploadAdapter } from "../CustomUploadAdapter";
+import { DocumentCKSchema, type DocumentCKFormData } from "../schemas";
+import BaseEditor from "./BaseEditor";
 
 type DocumentFormProps = {
-    defaultValues?:DocumentCKFormData
-}
+    defaultValues?: DocumentCKFormData;
+};
 
-export const DocumentForm = ({defaultValues}:DocumentFormProps) => {
+export const DocumentForm = ({ defaultValues }: DocumentFormProps) => {
+    const editorRef = useRef<ClassicEditor | null>(null);
+    const previews = useRef(new Map<string, File>());
 
-    const mutation = useCreateDocument()
-    const {register, control, handleSubmit, formState:{errors, isSubmitting}} = useForm<DocumentCKFormData>({
-        resolver:zodResolver(DocumentCKSchema),
-        defaultValues:defaultValues,
+    const {
+        register,
+        control,
+        handleSubmit,
+        formState: { errors, isSubmitting },
+    } = useForm<DocumentCKFormData>({
+        resolver: zodResolver(DocumentCKSchema),
+        defaultValues: defaultValues ?? { title: "", content_html: "" },
+    });
 
-    })
-    const onSubmit = async (payload: DocumentCKFormData) => {
-    try {
-        const content_json = generateJSON(
-            normalizePastedHTML(payload.content_html),
-            simpleEditorExtensions
-        )
-        await mutation.mutateAsync(
-            {
-                title:payload.title,
-                content_json:content_json,
-                content_html:payload.content_html
+    useEffect(() => {
+        const files = previews.current;
+        return () => {
+            for (const url of files.keys()) URL.revokeObjectURL(url);
+            files.clear();
+        };
+    }, []);
+
+    const onEditorReady = (editor: ClassicEditor) => {
+        editorRef.current = editor;
+        editor.plugins.get(FileRepository).createUploadAdapter = (loader) =>
+            createUploadAdapter(loader, previews.current);
+    };
+
+    const onSubmit = async ({ title, content_html }: DocumentCKFormData) => {
+        const editor = editorRef.current;
+
+        if (editor?.plugins.get(PendingActions).hasAny) {
+            toast.error("Espera a que se preparen las imágenes.");
+            return;
+        }
+
+        try {
+            const html = editor?.getData() ?? content_html;
+            const parsed = new DOMParser().parseFromString(html, "text/html");
+            const localUrls = new Set(
+                Array.from(
+                    parsed.querySelectorAll<HTMLImageElement>('img[src^="blob:"]'),
+                    (img) => img.src,
+                ),
+            );
+
+            const body = new FormData();
+            body.append("title", title);
+            body.append("content_html", html);
+
+            for (const url of localUrls) {
+                const file = previews.current.get(url);
+                if (!file) throw new Error("Falta una imagen del documento.");
+                body.append("images", file);
             }
-        )
-        
-        console.log(content_json)
-        toast.success("El documento fue creado con éxito")
-    } catch (error) {
-        console.error("Error al crear el documento", error)
-        toast.error("No se pudo crear el documento")
-    }
-    }
+
+            await api.post("/documents/with-images/", body);
+            toast.success("El documento fue creado con éxito");
+        } catch (error) {
+            console.error("Error al crear el documento", error);
+            toast.error("No se pudo crear el documento");
+        }
+    };
 
     return (
-        <form 
-        onSubmit={handleSubmit(onSubmit)}
-        className="mx-auto mt-8 max-w-4xl space-y-6 px-6"
+        <form
+            onSubmit={handleSubmit(onSubmit)}
+            className="mx-auto mt-8 max-w-4xl space-y-6 px-6"
         >
-            <input 
-            type="text" 
-            {...register('title')} 
-            placeholder="Titulo"
-            className="w-full rounded-xl border border-neutral-200 px-4 py-3 outline-none" />
+            <input
+                {...register("title")}
+                placeholder="Título"
+                aria-label="Título"
+                className="w-full rounded-xl border border-neutral-200 px-4 py-3"
+            />
             {errors.title?.message}
+
             <Controller
-            name="content_html"
-            control={control}
-            render={({field})=>(
-                <BaseEditor 
-                {...field}
-                value={field.value}
-                onChange={field.onChange}
-                onBlur={field.onBlur}
-                />
-            )}
+                name="content_html"
+                control={control}
+                render={({ field }) => (
+                    <BaseEditor
+                        value={field.value}
+                        onChange={field.onChange}
+                        onBlur={field.onBlur}
+                        onEditorReady={onEditorReady}
+                    />
+                )}
             />
             {errors.content_html?.message}
+
             <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex items-center justify-center gap-2
-                        rounded-full bg-neutral-900 px-6 py-3
-                        text-sm font-medium text-white
-                        transition-colors hover:bg-neutral-700
-                        disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-full bg-neutral-900 px-6 py-3 text-sm font-medium text-white disabled:opacity-50"
             >
-                {isSubmitting && (
-                    <LoaderCircle
-                        size={18}
-                        className="animate-spin"
-                    />
-                )}
-
-                {isSubmitting
-                    ? defaultValues
-                        ? "Creando documento..."
-                        : "Guardando cambios..."
-                    : defaultValues
-                        ? "Crear documento"
-                        : "Guardar cambios"}
+                {isSubmitting ? "Guardando…" : "Guardar documento"}
             </button>
         </form>
-    )
-
-    
-}
+    );
+};

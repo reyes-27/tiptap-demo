@@ -19,16 +19,33 @@ import 'ckeditor5/ckeditor5.css';
 import '@/ckeditor/styles/ckeditor.css'
 
 type BaseEditorProps = {
+    getDocumentId?: () => string | null;
     value?: string;
     onChange?: (html: string) => void;
     onBlur?: () => void;
     onEditorReady?: (editor:ClassicEditor)=>void
 }
 
+const textStyles = [
+    "color", "background-color", "font-family", "font-size", "font-weight",
+    "font-style", "line-height", "letter-spacing", "word-spacing", "white-space",
+    "text-decoration", "text-decoration-color", "text-decoration-style",
+    "text-transform", "vertical-align",
+];
+
+const blockStyles = [
+    "text-align", "text-indent", "margin", "margin-top", "margin-right",
+    "margin-bottom", "margin-left", "padding", "padding-top", "padding-right",
+    "padding-bottom", "padding-left", "border", "border-top", "border-right",
+    "border-bottom", "border-left", "border-width", "border-style",
+    "border-color", "border-radius",
+];
+
 function BaseEditor({value, onChange, onBlur, onEditorReady}:BaseEditorProps) {
     return (
         <CKEditor
             editor={ ClassicEditor }
+            data={value ?? ""}
             config={ {
                 licenseKey: 'GPL',
                 plugins: [
@@ -43,31 +60,41 @@ function BaseEditor({value, onChange, onBlur, onEditorReady}:BaseEditorProps) {
                     Table, TableToolbar, TableCaption, TableProperties, TableCellProperties,
                     TableColumnResize, TableLayout,
                     PasteFromOffice, GeneralHtmlSupport, SourceEditing, ShowBlocks,
-                    FindAndReplace, SelectAll, Fullscreen, WordCount,
+                    FindAndReplace, SelectAll, Fullscreen, WordCount
                 ],
                 translations:[translations],
+                fontFamily: { supportAllValues: true },
+                fontSize: {
+                    options: [10, 12, 14, "default", 18, 20, 24, 32, 48],
+                    supportAllValues: true,
+                },
                 htmlSupport: {
                     allow: [
                         {
                             name: /^(article|section|aside|header|footer|main|div|figure|figcaption)$/,
                             styles: [
-                                "display", "width", "max-width", "float", "clear",
-                                "margin", "margin-left", "margin-right", "padding",
-                                "background-color", "text-align",
-                                "flex-direction", "flex-wrap", "flex-basis",
-                                "justify-content", "align-items", "gap",
-                                "grid-template-columns", "grid-column",
+                                ...textStyles,
+                                ...blockStyles,
+                                "display", "width", "min-width", "max-width", "height",
+                                "min-height", "max-height", "float", "clear", "box-sizing",
+                                "flex", "flex-direction", "flex-wrap", "flex-grow",
+                                "flex-shrink", "flex-basis", "justify-content",
+                                "align-items", "align-self", "gap", "row-gap", "column-gap",
+                                "grid-template-columns", "grid-template-rows", "grid-column",
+                                "grid-row",
                             ],
                         },
                         {
-                            name: /^(p|span|h[1-6]|blockquote|li)$/,
-                            styles: [
-                                "line-height", "letter-spacing", "word-spacing", "white-space",
-                                "text-indent", "margin-top", "margin-bottom",
-                            ],
+                            name: /^(p|h[1-6]|blockquote|ul|ol|li|address|dl|dt|dd)$/,
+                            styles: [...textStyles, ...blockStyles],
                         },
                         {
-                            name: /^(address|small|dl|dt|dd)$/,
+                            name: /^(a|span|small|strong|b|em|i|u|s|sub|sup|mark)$/,
+                            styles: textStyles,
+                        },
+                        {
+                            name: "img",
+                            styles: ["max-width", "vertical-align", "object-fit", "object-position"],
                         },
                     ],
                 },
@@ -110,23 +137,10 @@ function BaseEditor({value, onChange, onBlur, onEditorReady}:BaseEditorProps) {
                         "tableColumn", "tableRow", "mergeTableCells", "tableProperties",
                     ],
                 },
-                root: {
-                    initialData: value
-                },
             } }
-            onChange={(e, editor)=>onChange?.(editor.getData())}
+            onChange={(_, editor) => onChange?.(editor.getData())}
             onBlur={onBlur}
-            onReady={(editor) => {
-                editor.editing.view.document.on( 'paste', ( evt, data ) => {
-                    const plainText = data.dataTransfer.getData( 'text/plain' );
-                    const htmlText = data.dataTransfer.getData( 'text/html' );
-                    const files = data.dataTransfer.files;
-                    // console.log(files, '-----------------------------------------')
-                    // console.log(htmlText)
-                }, { priority: 'high' } );
-                
-                onEditorReady?.(editor)
-            }}
+            onReady={onEditorReady}
         />
     );
 }
